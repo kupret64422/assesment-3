@@ -328,3 +328,48 @@ class AcademicPredictor:
     def get_results(self) -> Dict:
         """Get all results."""
         return self.results
+
+    def run_pipeline(self) -> None:
+        """Execute the full academic prediction pipeline."""
+        self.load_and_clean_data(
+            validate_cols=['Maths_Advanced', 'Physics', 'Software_Engineering_Final'],
+            valid_range=(0, 100)
+        )
+
+        self.prepare_level1_model(
+            feature_col='Maths_Advanced',
+            target_col='Software_Engineering_Final'
+        )
+
+        self.prepare_level2_model(
+            feature_cols=['Maths_Advanced', 'Physics'],
+            target_col='Software_Engineering_Final'
+        )
+
+        self.train_neural_network(
+            feature_cols=['Maths_Advanced', 'Physics'],
+            target_col='Software_Engineering_Final'
+        )
+
+        self.perform_cross_validation(
+            feature_cols=['Maths_Advanced', 'Physics'],
+            target_col='Software_Engineering_Final',
+            cv_folds=5
+        )
+
+        self.audit_bias(
+            group_col_a='Physics',
+            group_threshold_a=70,
+            group_col_b='Modern_History',
+            group_threshold_b=70,
+            target_col='Software_Engineering_Final',
+            pass_threshold=50.0,
+            min_ratio=0.8
+        )
+
+        self.print_summary()
+
+
+if __name__ == '__main__':
+    predictor = AcademicPredictor('master_markbook.csv')
+    predictor.run_pipeline()
