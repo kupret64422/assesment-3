@@ -165,3 +165,32 @@ class DataProcessor:
         print("\n📈 Data Summary:")
         print(self.df_clean.describe())
         print(f"\nColumns: {list(self.df_clean.columns)}")
+
+    def get_data_dictionary(self, write_md: Optional[str] = None) -> dict:
+        """
+        Return a simple data dictionary for the dataset used by the project.
+
+        Args:
+            write_md (Optional[str]): If provided, write a markdown file to this path.
+
+        Returns:
+            dict: Mapping of column names to short descriptions.
+        """
+        data_dict = {
+            'Maths_Advanced': 'int 0-100 — primary predictor used in Level 1 and Level 2 models',
+            'Physics': 'int 0-100 — additional predictor used in Level 2 models',
+            'Software_Engineering_Final': 'int 0-100 — target variable to predict',
+            'Student_Name': 'string — record identity, excluded from training',
+            'Modern_History': 'int 0-100 — kept for audit/fairness checks, not a predictor',
+        }
+
+        if write_md:
+            try:
+                with open(write_md, 'w', encoding='utf-8') as f:
+                    f.write('# Data Dictionary\n\n')
+                    for col, desc in data_dict.items():
+                        f.write(f'- **{col}**: {desc}\n')
+            except Exception as e:
+                raise IOError(f'Unable to write data dictionary to {write_md}: {e}')
+
+        return data_dict
